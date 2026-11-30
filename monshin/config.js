@@ -2,6 +2,8 @@
 // 秘密情報（LINEのアクセストークン、Webhook など）は GAS のスクリプト プロパティに置き、ここには書かない。
 window.MONSHIN_CONFIG = {
   LIFF_ID: "2009216510-et7pm1CV",
+  // LINE Developers に登録している LIFF のエンドポイントURL。ログインの戻り先はこの下でないといけない
+  LIFF_ENDPOINT: "https://yoshiki-asano.github.io/liff-monshin/",
   // 受け口（GASのWebアプリ）。空のときは画面だけで動く「見本」モードになる（送信はしない）
   GAS_URL: "https://script.google.com/macros/s/AKfycbzrseCPtzsuUQR__WNzSpFsWI_tlfrn4W7bU6cOwGJxH06U2nzPIwmgmffR4ojBh3Gs/exec",
   // テスト中は true。画面の上に「テスト中」と出す。本番に切り替えるときに false にし、GAS_URL を本番に変える
