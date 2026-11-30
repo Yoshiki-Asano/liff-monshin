@@ -312,7 +312,7 @@
     var p = S.previous, c = p.contact || {};
     var dl = h("dl", { class: "prev" }, [
       h("dt", { text: "前回のご予約" }), h("dd", { text: dayLabel(p.lastDate) }),
-      h("dt", { text: "ご相談" }), h("dd", { text: (p.consults || []).map(consultLabel).join("、") || "—" }),
+      h("dt", { text: "ご相談" }), h("dd", { text: (p.consults || []).map(consultLabel).join("、") || p.consultText || "—" }),
       h("dt", { text: "お薬の受け取り" }), h("dd", { text: p.pharmacy ? p.pharmacy.label : "—" }),
       h("dt", { text: "お名前" }), h("dd", { text: c.name || "—" })
     ]);
@@ -578,7 +578,7 @@
     var pharmacy = askPharmacy() ? S.pharmacy : p.pharmacy, fukuyaku = askPharmacy() ? S.fukuyaku : p.fukuyaku;
     var selfEff = JSON.parse(JSON.stringify(self));
     if (p) {
-      if (!askConsult(0)) { selfEff.consults = p.consults || []; selfEff.sameConsult = true; }
+      if (!askConsult(0)) { selfEff.consults = p.consults || []; selfEff.consultText = p.consultText || ""; selfEff.sameConsult = true; }
       ["history", "meds", "allergy", "preg"].forEach(function (x) {
         if (!askItem(0, x) && p.medical) {
           if (x === "history") { selfEff.history = p.medical.history; selfEff.historyDetail = p.medical.historyDetail || []; selfEff.historyOther = p.medical.historyOther || ""; }
@@ -601,7 +601,7 @@
     list.appendChild(item("日時", dayLabel(e.date) + "　" + times[0] + (times.length > 1 ? "〜（" + times.length + "人分：" + times.join("・") + "）" : ""), "day"));
     e.members.forEach(function (m, i) {
       var tag = e.members.length > 1 ? "（" + (m.name || (i + 1) + "人目") + "）" : "";
-      list.appendChild(item("ご相談" + tag, m.sameConsult ? "前回と同じ（" + m.consults.map(consultLabel).join("、") + "）" : consultSummary(m), i === 0 && !askConsult(0) ? null : "consult@" + i));
+      list.appendChild(item("ご相談" + tag, m.sameConsult ? "前回と同じ（" + (m.consults.map(consultLabel).join("、") || m.consultText || "") + "）" : consultSummary(m), i === 0 && !askConsult(0) ? null : "consult@" + i));
       var carried = m.carried_history && m.carried_meds && m.carried_allergy && m.carried_preg;
       list.appendChild(item("体調など" + tag, carried ? "前回と同じ（変わりない）" : medSummary(m), i === 0 && carried ? null : (askItem(i, "history") ? "history@" + i : null)));
     });
