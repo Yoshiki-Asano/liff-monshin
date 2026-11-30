@@ -5,6 +5,9 @@
   "use strict";
   var C = window.MONSHIN_CONFIG, D = window.MONSHIN_DATA;
   var params = new URLSearchParams(location.search);
+  // 試すとき：自分のパソコン（localhost）で開いたときだけ、?gas= で受け口を差し替えられる（本番のURLでは差し替えさせない）
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (LOCAL && params.get("gas")) C.GAS_URL = params.get("gas");
   var MOCK = !C.GAS_URL || params.has("mock");
   var STORE_KEY = "monshin_v1";
   var WD = "日月火水木金土";
@@ -236,7 +239,9 @@
   R.loading = function () { frame({ q: "読み込んでいます", noBack: true }, []); };
 
   R.web_start = function () {
+    var expired = S.magicExpired ? h("p", { class: "err", text: "メールのリンクの期限（30分）が切れていたか、すでに使われていました。もう一度送るか、はじめから入力してください。" }) : null;
     frame({ q: "前に、オンライン診療を予約したことはありますか？", hint: "前に予約したことがある方は、メールで届くリンクから開くと、前回の答えが入った状態で始まります。", noBack: true }, [
+      expired,
       single([{ value: "new", label: "はじめて予約する" }, { value: "returning", label: "前に予約したことがある", sub: "LINEからの予約も含みます。メールで続きを送ります" }], S.webMode, function (v) { S.webMode = v; next(); })
     ]);
   };
@@ -622,11 +627,11 @@
       primary(S.previous ? "変わっていない。この内容で予約する" : "この内容で予約する", function (ev) {
         var btn = ev.currentTarget; if (btn.getAttribute("aria-busy")) return;
         btn.setAttribute("aria-busy", "true"); btn.textContent = "送っています";
-        var body = { booking: e, photos: photos, idToken: ID_TOKEN, magic: S.magic || null };
+        var body = { booking: e, photos: photos, idToken: ID_TOKEN, session: S.session || null };
         api("submit", body).then(function (res) { S.result = res; go("done"); })
           .catch(function (x) {
             btn.removeAttribute("aria-busy"); btn.textContent = S.previous ? "変わっていない。この内容で予約する" : "この内容で予約する";
-            err.textContent = String(x.message).indexOf("slot") >= 0
+            err.textContent = String(x.message).indexOf("slot_taken") >= 0
               ? "選んだ時刻が、ちょうど埋まりました。時刻を選び直してください。"
               : "送れませんでした。電波のよい場所で、もう一度押してください。続くときはお電話（" + C.CLINIC_TEL + "）でご予約ください。";
           });
@@ -691,10 +696,12 @@
       S.magic = params.get("m") || null; // HPの入口：メールのリンクで開いたとき
       return api("init", { idToken: tok, magic: S.magic });
     }).then(function (res) {
-      S.slots = res.slots; S.previous = res.previous || null;
-      if (S.entry === "web" && S.magic) S.webMode = "new"; // リンクから開いた人は最初の質問を飛ばす
+      S.slots = res.slots; S.previous = res.previous || null; S.session = res.session || null;
+      if (res.magicExpired) S.magicExpired = true;
+      if (S.entry === "web" && S.magic && !res.magicExpired) S.webMode = "new"; // リンクから開いた人は最初の質問を飛ばす
       if (S.previous && S.previous.contact) S.contact = Object.assign(S.contact, S.previous.contact);
-      S.cur = S.entry === "web" && !S.magic ? "web_start" : "day";
+      S.cur = S.entry === "web" && (!S.magic || S.magicExpired) ? "web_start" : "day";
+      if (S.magicExpired) S.webMode = null;
       S.hist = []; save(); render();
     }).catch(function () { S.cur = "error"; render(); });
   }
