@@ -687,9 +687,16 @@
     var idTokenP = Promise.resolve(null);
     if (!MOCK && window.liff) {
       idTokenP = liff.init({ liffId: C.LIFF_ID }).then(function () {
-        DIAG.push("init:ok", "inClient:" + liff.isInClient(), "login:" + liff.isLoggedIn());
-        if (!liff.isInClient()) return null; // LINEの外（HPの入口）はLINEのログインを求めない
-        if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
+        // 今のLIFFはエンドポイントが github.io で、online.hiro-clinics.jp へ転送されるため、LINEの中でも「外部のブラウザ」扱いになる。
+        // そのため、LINEのアプリの中で開いたかどうかは端末の情報（User-Agent）でも見る
+        var inLine = liff.isInClient() || /\bLine\//i.test(navigator.userAgent);
+        DIAG.push("init:ok", "inClient:" + liff.isInClient(), "LINEアプリ:" + inLine, "login:" + liff.isLoggedIn());
+        if (!inLine) return null; // LINEの外（HPの入口）はLINEのログインを求めない
+        if (!liff.isLoggedIn()) {
+          var here = location.href, ep = C.LIFF_ENDPOINT;
+          var back = here.indexOf(ep) === 0 ? here : ep + location.pathname.replace(/^\//, "") + location.search;
+          liff.login({ redirectUri: back }); return new Promise(function () {});
+        }
         // IDトークンは LIFF の設定で openid が要る。無いときはアクセストークンで確かめる（GAS が LINE に照会する）
         var it = liff.getIDToken(), at = liff.getAccessToken();
         DIAG.push("id:" + (it ? "あり" : "なし"), "at:" + (at ? "あり" : "なし"));
