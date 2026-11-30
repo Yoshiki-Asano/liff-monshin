@@ -674,7 +674,9 @@
 
   // ---------- 起動 ----------
   function start() {
-    if (MOCK) document.getElementById("sample").hidden = false;
+    var bar = document.getElementById("sample");
+    if (MOCK) bar.hidden = false;
+    else if (C.TEST_MODE) { bar.textContent = "テスト中の画面です。送っても本番の予約にはなりません"; bar.hidden = false; }
     if (S.cur && S.cur !== "done" && S.cur !== "error" && S.slots) { // 途中から再開（IDトークンは取り直す）
       render();
       if (!MOCK && window.liff) liff.init({ liffId: C.LIFF_ID }).then(function () { if (liff.isInClient() && liff.isLoggedIn()) ID_TOKEN = liff.getIDToken(); }).catch(function () {});

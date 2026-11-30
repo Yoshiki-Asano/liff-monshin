@@ -3,7 +3,9 @@
 window.MONSHIN_CONFIG = {
   LIFF_ID: "2009216510-et7pm1CV",
   // 受け口（GASのWebアプリ）。空のときは画面だけで動く「見本」モードになる（送信はしない）
-  GAS_URL: "",
+  GAS_URL: "https://script.google.com/macros/s/AKfycbzrseCPtzsuUQR__WNzSpFsWI_tlfrn4W7bU6cOwGJxH06U2nzPIwmgmffR4ojBh3Gs/exec",
+  // テスト中は true。画面の上に「テスト中」と出す。本番に切り替えるときに false にし、GAS_URL を本番に変える
+  TEST_MODE: true,
   CLINIC_NAME: "三鷹ヒロクリニック北口院",
   CLINIC_TEL: "0422-38-5171",
   LINE_ADD_URL: "https://lin.ee/dDVaxr7",
