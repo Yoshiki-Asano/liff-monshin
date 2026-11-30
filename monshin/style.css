@@ -1,0 +1,87 @@
+/* 三鷹ヒロクリニック北口院 独自オンライン診療 問診画面
+   色はHP（hiro-clinics.jp）とLINEのリッチメニューから取った値。影とグラデーションは使わない（清潔感） */
+:root {
+  --ink: #302D2C;        /* HPの本文色。白地で 13.66:1 */
+  --ink-sub: #5F5E5A;    /* 補足の文字。白地で 6.6:1 */
+  --brand: #2B77A0;      /* ボタン。白文字で 4.94:1 */
+  --brand-ink: #1F5C7D;  /* 淡い面の上の文字 */
+  --tint: #EEF6FB;       /* 選んだ選択肢の面 */
+  --line: #C9DCE7;       /* 選択肢の枠 */
+  --rule: #E6EDF2;       /* 区切り線 */
+  --danger: #B3261E;
+  --radius: 8px;
+  --tap: 56px;           /* ボタンの高さ。親指で押し間違えない大きさ */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 18px; line-height: 1.6; color: var(--ink); background: #FFFFFF;
+}
+.top { border-bottom: 1px solid var(--rule); padding: 10px 16px; font-size: 13px; color: var(--ink-sub); }
+.screen { max-width: 480px; margin: 0 auto; padding: 8px 16px 40px; }
+.back { background: none; border: none; color: var(--brand); font-size: 16px; padding: 10px 0; min-height: 44px; cursor: pointer; font-family: inherit; }
+.back[hidden] { display: none; }
+.who { font-size: 14px; color: var(--brand-ink); background: var(--tint); display: table; padding: 2px 10px; border-radius: 999px; margin: 6px 0 4px; }
+.q:focus { outline: none; }
+.q { font-size: 22px; font-weight: 600; line-height: 1.45; margin: 8px 0 6px; letter-spacing: 0.01em; }
+.hint { font-size: 15px; color: var(--ink-sub); margin-bottom: 16px; }
+.choices { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.choice {
+  width: 100%; min-height: var(--tap); padding: 12px 16px; text-align: left;
+  font-family: inherit; font-size: 18px; color: var(--ink); line-height: 1.4;
+  background: #FFFFFF; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.choice:has(small) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+.choice small { font-size: 14px; color: var(--ink-sub); display: block; }
+.choice:has(small)[aria-pressed="true"]::after { position: absolute; right: 14px; }
+.choice { position: relative; }
+.choice[aria-pressed="true"] { background: var(--tint); border: 2px solid var(--brand); padding: 11px 15px; }
+.choice[aria-pressed="true"]::after { content: "選択中"; font-size: 13px; color: var(--brand-ink); white-space: nowrap; }
+.choice:focus-visible, .primary:focus-visible, .linkbtn:focus-visible { outline: 3px solid #7FB8D6; outline-offset: 2px; }
+.times-head { font-size: 15px; color: var(--ink-sub); margin: 18px 0 8px; }
+.times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.times .choice { justify-content: center; text-align: center; padding: 10px 4px; }
+.times .choice[aria-pressed="true"]::after { content: none; }
+.note { font-size: 14px; color: var(--ink-sub); margin-top: 14px; }
+.closed { font-size: 16px; color: var(--ink-sub); padding: 14px 16px; border: 1px dashed var(--line); border-radius: var(--radius); }
+.primary {
+  display: block; width: 100%; min-height: var(--tap); margin-top: 24px;
+  background: var(--brand); color: #FFFFFF; border: none; border-radius: var(--radius);
+  font-family: inherit; font-size: 18px; font-weight: 600; cursor: pointer;
+}
+.primary[aria-busy="true"] { opacity: 0.7; }
+.linkbtn { background: none; border: none; color: var(--brand); font-family: inherit; font-size: 16px; text-decoration: underline; cursor: pointer; padding: 12px 0; min-height: 44px; }
+.field { margin-top: 18px; }
+.field label { display: block; font-size: 16px; margin-bottom: 6px; }
+.field .req { font-size: 12px; color: #FFFFFF; background: var(--brand); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+.field .opt { font-size: 12px; color: var(--ink-sub); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 52px; padding: 10px 12px; font-family: inherit; font-size: 18px; color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius); background: #FFFFFF;
+}
+.field textarea { min-height: 112px; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: #A3ACB3; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: var(--brand); }
+.row3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.err { color: var(--danger); font-size: 14px; margin-top: 6px; }
+.err:empty { display: none; }
+.summary { margin-top: 16px; border-top: 1px solid var(--rule); }
+.summary .item { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.summary .label { font-size: 14px; color: var(--ink-sub); display: flex; justify-content: space-between; align-items: center; }
+.summary .label .linkbtn { padding: 0; min-height: 0; font-size: 14px; }
+.summary .value { font-size: 18px; margin-top: 2px; white-space: pre-wrap; word-break: break-word; }
+.summary .big .value { font-size: 21px; font-weight: 600; }
+.prev { background: var(--tint); border-radius: var(--radius); padding: 14px 16px; margin-top: 12px; font-size: 16px; }
+.prev dt { color: var(--brand-ink); font-size: 14px; }
+.prev dd { margin-bottom: 8px; }
+.prev dd:last-child { margin-bottom: 0; }
+.done-mark { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--brand); display: flex; align-items: center; justify-content: center; margin: 24px 0 8px; color: var(--brand); font-size: 28px; }
+.box { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-top: 18px; }
+.box ul { padding-left: 1.2em; margin: 8px 0 4px; }
+.box li { margin: 4px 0; }
+.photo-preview { margin-top: 12px; max-width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+.sample-bar { background: #FFF4D6; color: #5C4300; font-size: 13px; padding: 6px 16px; }
+@media (prefers-reduced-motion: no-preference) { .screen { animation: fade .15s ease-out; } @keyframes fade { from { opacity: .4; } to { opacity: 1; } } }
