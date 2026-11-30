@@ -9,7 +9,7 @@
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if (LOCAL && params.get("gas")) C.GAS_URL = params.get("gas");
   var MOCK = !C.GAS_URL || params.has("mock");
-  var STORE_KEY = "monshin_v1";
+  var STORE_KEY = "monshin_v2";
   var WD = "日月火水木金土";
   var $screen = document.getElementById("screen");
 
@@ -678,7 +678,7 @@
     var bar = document.getElementById("sample");
     if (MOCK) bar.hidden = false;
     else if (C.TEST_MODE) { bar.textContent = "テスト中の画面です。送っても本番の予約にはなりません"; bar.hidden = false; }
-    if (S.cur && S.cur !== "done" && S.cur !== "error" && S.slots) { // 途中から再開（IDトークンは取り直す）
+    if (S.cur && S.cur !== "done" && S.cur !== "error" && S.slots && S.hist && S.hist.length) { // 途中まで答えた人だけ再開（IDトークンは取り直す）
       render();
       if (!MOCK && window.liff) liff.init({ liffId: C.LIFF_ID }).then(function () { if (liff.isInClient() && liff.isLoggedIn()) { ID_TOKEN = liff.getIDToken(); ACCESS_TOKEN = liff.getAccessToken(); } }).catch(function () {});
       return;
