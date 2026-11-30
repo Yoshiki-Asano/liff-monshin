@@ -52,7 +52,8 @@
   function save() { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
   function load() { try { var s = JSON.parse(sessionStorage.getItem(STORE_KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
   var photos = {}; // 写真はメモリにだけ置く（member index → dataURL）
-  var ID_TOKEN = null; // LINEの本人確認用。sessionStorage には置かない
+  var ID_TOKEN = null, ACCESS_TOKEN = null; // LINEの本人確認用。sessionStorage には置かない
+  var DIAG = []; // テスト中だけ画面の上に出す、LINEの確認の様子
 
   // ---------- 受け口（GAS）。見本モードでは画面の中で答えを作る ----------
   function api(action, body) {
@@ -75,7 +76,7 @@
               pharmacy: { id: "motomachi", label: "日本調剤 元町薬局" }, fukuyaku: "希望しない",
               medical: { history: "ない", historyDetail: [], meds: "ない", allergy: "ない", preg: "どちらでもない" } };
           }
-          resolve({ ok: true, previous: prev, slots: mockSlots() });
+          resolve({ ok: true, previous: prev, slots: mockSlots(), lineVerified: m !== "web" });
         } else if (action === "submit") {
           resolve({ ok: true, bookingNo: "M" + Date.now().toString(36).toUpperCase(), shikakuUrl: null });
         } else if (action === "magic_link") {
@@ -627,7 +628,7 @@
       primary(S.previous ? "変わっていない。この内容で予約する" : "この内容で予約する", function (ev) {
         var btn = ev.currentTarget; if (btn.getAttribute("aria-busy")) return;
         btn.setAttribute("aria-busy", "true"); btn.textContent = "送っています";
-        var body = { booking: e, photos: photos, idToken: ID_TOKEN, session: S.session || null };
+        var body = { booking: e, photos: photos, idToken: ID_TOKEN, accessToken: ACCESS_TOKEN, session: S.session || null };
         api("submit", body).then(function (res) { S.result = res; go("done"); })
           .catch(function (x) {
             btn.removeAttribute("aria-busy"); btn.textContent = S.previous ? "変わっていない。この内容で予約する" : "この内容で予約する";
@@ -679,25 +680,31 @@
     else if (C.TEST_MODE) { bar.textContent = "テスト中の画面です。送っても本番の予約にはなりません"; bar.hidden = false; }
     if (S.cur && S.cur !== "done" && S.cur !== "error" && S.slots) { // 途中から再開（IDトークンは取り直す）
       render();
-      if (!MOCK && window.liff) liff.init({ liffId: C.LIFF_ID }).then(function () { if (liff.isInClient() && liff.isLoggedIn()) ID_TOKEN = liff.getIDToken(); }).catch(function () {});
+      if (!MOCK && window.liff) liff.init({ liffId: C.LIFF_ID }).then(function () { if (liff.isInClient() && liff.isLoggedIn()) { ID_TOKEN = liff.getIDToken(); ACCESS_TOKEN = liff.getAccessToken(); } }).catch(function () {});
       return;
     }
     S = fresh(); S.cur = "loading"; render();
     var idTokenP = Promise.resolve(null);
     if (!MOCK && window.liff) {
       idTokenP = liff.init({ liffId: C.LIFF_ID }).then(function () {
+        DIAG.push("init:ok", "inClient:" + liff.isInClient(), "login:" + liff.isLoggedIn());
         if (!liff.isInClient()) return null; // LINEの外（HPの入口）はLINEのログインを求めない
         if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
-        return liff.getIDToken();
-      }).catch(function () { return null; });
+        // IDトークンは LIFF の設定で openid が要る。無いときはアクセストークンで確かめる（GAS が LINE に照会する）
+        var it = liff.getIDToken(), at = liff.getAccessToken();
+        DIAG.push("id:" + (it ? "あり" : "なし"), "at:" + (at ? "あり" : "なし"));
+        return it || at ? { id: it, at: at } : null;
+      }).catch(function (e) { DIAG.push("init:ng " + (e && e.code || e && e.message || e)); return null; });
     }
     var webParam = params.get("from") === "web" || (MOCK && params.get("mock") === "web");
-    idTokenP.then(function (tok) {
-      ID_TOKEN = tok;
-      S.entry = tok ? "line" : (MOCK && !webParam ? "line" : "web");
+    idTokenP.then(function (auth) {
+      ID_TOKEN = auth && auth.id || null; ACCESS_TOKEN = auth && auth.at || null;
+      S.entry = auth ? "line" : (MOCK && !webParam ? "line" : "web");
       S.magic = params.get("m") || null; // HPの入口：メールのリンクで開いたとき
-      return api("init", { idToken: tok, magic: S.magic });
+      return api("init", { idToken: ID_TOKEN, accessToken: ACCESS_TOKEN, magic: S.magic });
     }).then(function (res) {
+      if (C.TEST_MODE) { DIAG.push("本人確認:" + (res.lineVerified ? "できた" : "できない")); var bar = document.getElementById("sample"); bar.textContent += "（" + DIAG.join(" / ") + "）"; }
+      if (S.entry === "line" && !res.lineVerified) S.entry = "web"; // LINEで確かめられなかったときは、HPの入口と同じ扱いにする
       S.slots = res.slots; S.previous = res.previous || null; S.session = res.session || null;
       if (res.magicExpired) S.magicExpired = true;
       if (S.entry === "web" && S.magic && !res.magicExpired) S.webMode = "new"; // リンクから開いた人は最初の質問を飛ばす
