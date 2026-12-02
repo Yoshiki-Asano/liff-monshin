@@ -710,7 +710,7 @@
       S.magic = params.get("m") || null; // HPの入口：メールのリンクで開いたとき
       return api("init", { idToken: ID_TOKEN, accessToken: ACCESS_TOKEN, magic: S.magic });
     }).then(function (res) {
-      if (C.TEST_MODE) { DIAG.push("本人確認:" + (res.lineVerified ? "できた" : "できない")); var bar = document.getElementById("sample"); bar.textContent += "（" + DIAG.join(" / ") + "）"; }
+      if (C.TEST_MODE) { DIAG.push("本人確認:" + (res.lineVerified ? "できた" : "できない"), "前回の答え:" + (res.previous ? "あり" : "なし")); var bar = document.getElementById("sample"); bar.textContent += "（" + DIAG.join(" / ") + "）"; }
       if (S.entry === "line" && !res.lineVerified) S.entry = "web"; // LINEで確かめられなかったときは、HPの入口と同じ扱いにする
       S.slots = res.slots; S.previous = res.previous || null; S.session = res.session || null;
       if (res.magicExpired) S.magicExpired = true;
