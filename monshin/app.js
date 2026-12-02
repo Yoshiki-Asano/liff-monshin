@@ -280,7 +280,9 @@
       if (p[0] !== "other" && !(info && info.times.length)) { rows.push(h("p", { class: "closed", text: label + "　" + (info && info.closed ? "休診日" : "受付は終わりました") })); return; }
       rows.push(h("button", { class: "choice", type: "button", "aria-pressed": String(curVal === p[0]), on: { click: function () { pick(p[0]); } } }, [h("span", { text: label })]));
     });
-    frame({ q: "いつ診察を受けますか？", noBack: S.entry !== "web" }, [
+    // 2回目の人は、最初の画面で前回の答えを使うことが分かるようにする（日時のあとに確かめる画面がある）
+    var prevHint = S.previous ? dayLabel(S.previous.lastDate) + "のご予約で伺った、名前・住所・薬局を使います。日時を選んだあとに、内容を確かめます。" : null;
+    frame({ q: "いつ診察を受けますか？", hint: prevHint, noBack: S.entry !== "web" }, [
       h("div", { class: "choices" }, rows),
       h("p", { class: "note", text: "火曜は休診のため、選べる日に出てきません。当日のご予約は、診察の" + C.CUTOFF_MINUTES + "分前まで受け付けます。" })
     ]);
