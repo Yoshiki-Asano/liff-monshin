@@ -650,7 +650,7 @@
       h("p", { class: "hint", text: dayLabel(e.date) + "　" + timeLabel(e.time) + " からです。" + (S.entry === "line" ? "診察のURLを、このLINEとメールでお送りします。" : "診察のURLを、メールでお送りします。") })
     ];
     if (res.shikakuUrl) body.push(h("div", { class: "box" }, [
-      h("p", { text: "保険で受診する方は、診察の前に保険証の確認をお願いします。" }),
+      h("p", { text: "保険で受診する方は、保険が使えるかを診察の前に院で確かめるため、保険証の確認をお願いします。" }),
       h("a", { class: "primary", href: res.shikakuUrl, style: "display:flex;align-items:center;justify-content:center;text-decoration:none", text: "保険証を確認する" })
     ]));
     body.push(h("p", { class: "note", text: S.entry === "line"
