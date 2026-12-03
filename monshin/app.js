@@ -75,6 +75,7 @@
               contact: { name: "見本 花子", kana: "ミホン ハナコ", dobY: "1990", dobM: "4", dobD: "12", tel: "09000000000", email: "sample@example.com", zip: "1800006", addr: "東京都武蔵野市中町1-2-3", addr2: "" },
               pharmacy: { id: "motomachi", label: "日本調剤 元町薬局" }, fukuyaku: "希望しない",
               medical: { history: "ない", historyDetail: [], meds: "ない", allergy: "ない", preg: "どちらでもない" } };
+            if (m === "prev_other") { prev.pharmacy = { id: "other", label: "一覧にない薬局", inhouse: false }; prev.pharmacyOther = { name: "見本薬局 三鷹店", tel: "0422000000", station: "三鷹駅" }; }
           }
           resolve({ ok: true, previous: prev, slots: mockSlots(), lineVerified: m !== "web" });
         } else if (action === "submit") {
@@ -316,7 +317,7 @@
     var dl = h("dl", { class: "prev" }, [
       h("dt", { text: "前回のご予約" }), h("dd", { text: dayLabel(p.lastDate) }),
       h("dt", { text: "ご相談" }), h("dd", { text: (p.consults || []).map(consultLabel).join("、") || p.consultText || "—" }),
-      h("dt", { text: "お薬の受け取り" }), h("dd", { text: p.pharmacy ? p.pharmacy.label : "—" }),
+      h("dt", { text: "お薬の受け取り" }), h("dd", { text: p.pharmacy ? (p.pharmacy.id === "other" && p.pharmacyOther && p.pharmacyOther.name ? p.pharmacyOther.name : p.pharmacy.label) : "—" }), // 一覧にない薬局は、前回入れた薬局の名前を出す
       h("dt", { text: "お名前" }), h("dd", { text: c.name || "—" })
     ]);
     var over = prevOver();
