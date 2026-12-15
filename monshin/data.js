@@ -29,16 +29,19 @@ window.MONSHIN_DATA = {
     { id: "contact", label: "住所・電話・メール" },
     { id: "pharmacy", label: "お薬を受け取る薬局" }
   ],
-  // 薬局の一覧。【要確認】本番のフォームの選択肢と照らし合わせてから使い始める
+  // 薬局の一覧（2026-12-16 今のGoogleフォーム「問診票」の9択と照らし合わせ、浅野さんの判定で今のフォームに合わせた）
+  //   label：ボタンの名前／note：小さく出す最寄り駅／sheet：表に書く文字（今のフォームと同じ。元町だけは直した名前）
+  //   fukuyaku：服薬指導を聞かずに決める答え（元町は郵送のみのため「希望する」）。院内処方と一覧にない薬局には服薬指導を聞かない
+  //   GAS（src/monshin_api.js の MONSHIN.PHARMACIES）にも同じ一覧と電話・FAXがある。直すときは両方を直す
   pharmacies: [
-    { id: "innai", label: "三鷹ヒロクリニック（院内処方）", inhouse: true },
-    { id: "motomachi", label: "日本調剤 元町薬局" },
-    { id: "sugi_kichijoji", label: "スギ薬局 吉祥寺店", note: "服薬指導は店頭のみ" },
-    { id: "ishii", label: "石井薬局", note: "阿佐ヶ谷駅" },
-    { id: "nishino_honten", label: "西野薬局 本店" },
-    { id: "nishino_takaido", label: "西野薬局 高井戸駅前店" },
-    { id: "shinmeido", label: "神明堂薬局" },
-    { id: "mk_jingumae", label: "MK神宮前調剤薬局", note: "外苑前駅" },
+    { id: "innai", label: "三鷹ヒロクリニック（院内処方）", sheet: "三鷹ヒロクリニック（院内処方）", inhouse: true },
+    { id: "motomachi", label: "日本調剤 元町薬局", sheet: "日本調剤 元町薬局", fukuyaku: "希望する" },
+    { id: "ishii", label: "石井薬局", note: "阿佐ヶ谷駅", sheet: "石井薬局（阿佐ヶ谷駅）" },
+    { id: "mk_jingumae", label: "MK神宮前調剤薬局", note: "外苑前駅", sheet: "MK神宮前調剤薬局（外苑前駅）" },
+    { id: "takumi_gaien", label: "たくみ外苑薬局", note: "千駄ヶ谷駅", sheet: "たくみ外苑薬局（千駄ヶ谷駅）" },
+    { id: "nishino_honten", label: "西野薬局 本店", note: "高井戸駅", sheet: "西野薬局 本店（高井戸駅）" },
+    { id: "nishino_takaido", label: "西野薬局 高井戸駅前店", note: "高井戸駅", sheet: "西野薬局 高井戸駅前店（高井戸駅）" },
+    { id: "shinmeido", label: "神明堂薬局", note: "大森駅", sheet: "神明堂薬局（大森駅）" },
     { id: "other", label: "一覧にない薬局" }
   ],
   // 相談ごとの追加の質問（下書き）。院の医師が文面を確かめ、config の FOLLOWUPS_APPROVED を true にしてから出す
