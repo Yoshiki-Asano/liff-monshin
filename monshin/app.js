@@ -8,7 +8,9 @@
   // 試すとき：自分のパソコン（localhost）で開いたときだけ、?gas= で受け口を差し替えられる（本番のURLでは差し替えさせない）
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if (LOCAL && params.get("gas")) C.GAS_URL = params.get("gas");
-  var MOCK = !C.GAS_URL || params.has("mock");
+  // ?mock（見本）と ?followups（医師の確認前の追加の質問）は、テスト中か自分のパソコンでだけ効かせる（本番のURLに付けられても出さない）
+  var DEV = LOCAL || C.TEST_MODE;
+  var MOCK = !C.GAS_URL || (DEV && params.has("mock"));
   var STORE_KEY = "monshin_v2";
   var WD = "日月火水木金土";
   var $screen = document.getElementById("screen");
@@ -32,6 +34,8 @@
   function todayYmd() { return ymd(jst()); }
   function addDays(s, n) { var d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return ymd(d); }
   function dayLabel(s) { var d = new Date(s + "T00:00:00Z"); return (d.getUTCMonth() + 1) + "月" + d.getUTCDate() + "日（" + WD[d.getUTCDay()] + "）"; }
+  // 前回のご予約の日付。今年でなければ年も付ける（年をまたぐと「3月11日」だけではいつのことか分からないため）
+  function prevDayLabel(s) { return (s.slice(0, 4) !== todayYmd().slice(0, 4) ? +s.slice(0, 4) + "年" : "") + dayLabel(s); }
   function weekday(s) { return new Date(s + "T00:00:00Z").getUTCDay(); }
   function toMin(t) { var p = t.split(":"); return +p[0] * 60 + +p[1]; }
   function fromMin(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
@@ -122,7 +126,7 @@
     var mem = S.members[m];
     if (askConsult(m)) {
       out.push("consult@" + m);
-      if (C.FOLLOWUPS_APPROVED || params.has("followups")) mem.consults.forEach(function (c) {
+      if (C.FOLLOWUPS_APPROVED || (DEV && params.has("followups"))) mem.consults.forEach(function (c) {
         (D.followups[c] || []).forEach(function (q, qi) { out.push("fu@" + m + "@" + c + "@" + qi); });
       });
       if (mem.consults.some(function (c) { var x = D.consults.find(function (y) { return y.id === c; }); return x && x.symptom; })) out.push("since@" + m);
@@ -282,7 +286,7 @@
       rows.push(h("button", { class: "choice", type: "button", "aria-pressed": String(curVal === p[0]), on: { click: function () { pick(p[0]); } } }, [h("span", { text: label })]));
     });
     // 2回目の人は、最初の画面で前回の答えを使うことが分かるようにする（日時のあとに確かめる画面がある）
-    var prevHint = S.previous ? dayLabel(S.previous.lastDate) + "のご予約で伺った、名前・住所・薬局を使います。日時を選んだあとに、内容を確かめます。" : null;
+    var prevHint = S.previous ? prevDayLabel(S.previous.lastDate) + "のご予約で伺った、名前・住所・薬局を使います。日時を選んだあとに、内容を確かめます。" : null;
     frame({ q: "いつ診察を受けますか？", hint: prevHint, noBack: S.entry !== "web" }, [
       h("div", { class: "choices" }, rows),
       h("p", { class: "note", text: "火曜は休診のため、選べる日に出てきません。当日のご予約は、診察の" + C.CUTOFF_MINUTES + "分前まで受け付けます。" })
@@ -315,7 +319,7 @@
   R.same = function () {
     var p = S.previous, c = p.contact || {};
     var dl = h("dl", { class: "prev" }, [
-      h("dt", { text: "前回のご予約" }), h("dd", { text: dayLabel(p.lastDate) }),
+      h("dt", { text: "前回のご予約" }), h("dd", { text: prevDayLabel(p.lastDate) }),
       h("dt", { text: "ご相談" }), h("dd", { text: (p.consults || []).map(consultLabel).join("、") || p.consultText || "—" }),
       h("dt", { text: "お薬の受け取り" }), h("dd", { text: p.pharmacy ? (p.pharmacy.id === "other" && p.pharmacyOther && p.pharmacyOther.name ? p.pharmacyOther.name : p.pharmacy.label) : "—" }), // 一覧にない薬局は、前回入れた薬局の名前を出す
       h("dt", { text: "お名前" }), h("dd", { text: c.name || "—" })
