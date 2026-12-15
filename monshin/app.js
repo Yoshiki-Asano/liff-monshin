@@ -119,7 +119,10 @@
   function changed(x) { return S.same === false && S.changes.indexOf(x) >= 0; }
   function askItem(m, x) { return m > 0 || !S.previous || prevOver() || changed(x); }
   function askConsult(m) { return m > 0 || !S.previous || changed("consult"); }
-  function askPharmacy() { return !S.previous || changed("pharmacy"); }
+  // 前回の薬局が使えない人（以前のフォームの「選択肢 7」など）にも聞く
+  function askPharmacy() { return !S.previous || !S.previous.pharmacy || changed("pharmacy"); }
+  // 院内処方・一覧にない薬局・元町（郵送のみで「希望する」に決まっている）には聞かない
+  function needFukuyaku(ph) { if (!ph || ph.inhouse || ph.id === "other") return false; var d = D.pharmacies.find(function (x) { return x.id === ph.id; }); return !(d && d.fukuyaku); }
   function askContact() { return !S.previous || changed("contact"); }
 
   function memberSteps(m, out) {
@@ -149,7 +152,7 @@
     if (askPharmacy()) {
       out.push("pharmacy");
       if (S.pharmacy && S.pharmacy.id === "other") out.push("pharmacy_other");
-      if (S.pharmacy && !S.pharmacy.inhouse) out.push("fukuyaku");
+      if (needFukuyaku(S.pharmacy)) out.push("fukuyaku"); // 服薬指導は提携薬局を選んだ人にだけ聞く（今のフォームと同じ）
     }
     if (askContact()) out.push("contact");
     // ご家族は確認画面の「ご家族も一緒に予約する」から足す（再診の人が4回押すだけで済むよう、質問にはしない）
@@ -469,7 +472,8 @@
     frame({ q: "お薬はどこで受け取りますか？" }, [
       single(D.pharmacies.map(function (p) { return { value: p.id, label: p.label, sub: p.note }; }), S.pharmacy && S.pharmacy.id, function (v) {
         var p = D.pharmacies.find(function (x) { return x.id === v; });
-        S.pharmacy = { id: p.id, label: p.label, inhouse: !!p.inhouse }; if (p.inhouse) S.fukuyaku = null; next();
+        S.pharmacy = { id: p.id, label: p.sheet || p.label, inhouse: !!p.inhouse };
+        S.fukuyaku = p.fukuyaku || (needFukuyaku(S.pharmacy) ? S.fukuyaku : null); next();
       })
     ]);
   };
