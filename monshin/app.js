@@ -99,7 +99,6 @@
       C.SESSIONS.forEach(function (s) {
         for (var m = toMin(s[0]); m + C.SLOT_MINUTES <= toMin(s[1]); m += C.SLOT_MINUTES) {
           if (i === 0 && m - C.CUTOFF_MINUTES < nowMin) continue;
-          if ((m / 15 + i * 7) % 9 === 0) continue; // 見本用に一部を埋める
           times.push(fromMin(m));
         }
       });
