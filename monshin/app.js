@@ -241,7 +241,7 @@
     };
     return wrap;
   }
-  function memberLabel(m) { return m === 0 ? null : (S.members[m].name ? S.members[m].name + " さんについて" : "ご家族について"); }
+  function memberLabel(m) { return m === 0 ? null : (S.members[m].name ? S.members[m].name + "さんについて" : "ご家族について"); }
 
   // ---------- 各画面 ----------
   var R = {};
@@ -251,7 +251,7 @@
     var expired = S.magicExpired ? h("p", { class: "err", text: "メールのリンクの期限（30分）が切れていたか、すでに使われていました。もう一度送るか、はじめから入力してください。" }) : null;
     frame({ q: "前に、オンライン診療を予約したことはありますか？", hint: "前に予約したことがある方は、メールで届くリンクから開くと、前回の答えが入った状態で始まります。", noBack: true }, [
       expired,
-      single([{ value: "new", label: "はじめて予約する" }, { value: "returning", label: "前に予約したことがある", sub: "LINEからの予約も含みます。メールで続きを送ります" }], S.webMode, function (v) { S.webMode = v; next(); })
+      single([{ value: "new", label: "はじめて予約する" }, { value: "returning", label: "前に予約したことがある", sub: "LINEで予約したことがある方も含みます。メールでリンクを送ります" }], S.webMode, function (v) { S.webMode = v; next(); })
     ]);
   };
   R.web_email = function () {
@@ -269,7 +269,7 @@
     ]);
   };
   R.web_sent = function () {
-    frame({ q: "メールを送りました", hint: S.contact.email + " に届いたメールの「続きから入力する」を押してください。届かないときは、迷惑メールのフォルダも確かめてください。" }, [
+    frame({ q: "メールを送りました", hint: S.contact.email + " に届いたメールのリンクを開いてください。届かないときは、迷惑メールのフォルダも確かめてください。" }, [
       MOCK ? primary("（見本）メールのリンクを開いたことにする", function () { S.webMode = "new"; S.previous = null; go("day"); }) : null
     ]);
   };
@@ -289,10 +289,10 @@
       rows.push(h("button", { class: "choice", type: "button", "aria-pressed": String(curVal === p[0]), on: { click: function () { pick(p[0]); } } }, [h("span", { text: label })]));
     });
     // 2回目の人は、最初の画面で前回の答えを使うことが分かるようにする（日時のあとに確かめる画面がある）
-    var prevHint = S.previous ? prevDayLabel(S.previous.lastDate) + "のご予約で伺った、名前・住所・薬局を使います。日時を選んだあとに、内容を確かめます。" : null;
+    var prevHint = S.previous ? prevDayLabel(S.previous.lastDate) + "のご予約のときにお聞きした名前・住所・薬局を使います。日時を選んだあとに、内容を確かめます。" : null;
     frame({ q: "いつ診察を受けますか？", hint: prevHint, noBack: S.entry !== "web" }, [
       h("div", { class: "choices" }, rows),
-      h("p", { class: "note", text: "火曜は休診のため、選べる日に出てきません。当日のご予約は、診察の" + C.CUTOFF_MINUTES + "分前まで受け付けます。" })
+      h("p", { class: "note", text: "火曜は休診のため選べません。当日のご予約は、診察の" + C.CUTOFF_MINUTES + "分前まで受け付けます。" })
     ]);
   };
   R.otherday = function () {
@@ -316,7 +316,7 @@
       })));
     });
     if (!body.length) body.push(h("p", { class: "closed", text: "この日は空きがなくなりました。別の日を選んでください。" }));
-    frame({ q: dayLabel(S.date) + "　何時からにしますか？", hint: "診察は" + C.SLOT_MINUTES + "分ごとの枠です。" + (n > 1 ? "ご家族" + n + "人分の続きの枠が空いている時刻だけを出しています。" : "") }, body);
+    frame({ q: dayLabel(S.date) + "　何時からにしますか？", hint: "診察は" + C.SLOT_MINUTES + "分ごとの枠です。" + (n > 1 ? "ご家族" + n + "人分の枠が続けて空いている時刻だけを出しています。" : "") }, body);
   };
 
   R.same = function () {
@@ -401,7 +401,7 @@
   };
   R.meds = function () {
     var m = mIndex(), mem = S.members[m];
-    frame({ who: memberLabel(m), q: "今、ほかの病院でもらって飲んでいる薬はありますか？", hint: "飲み合わせを医師が確かめるためです。" }, [single(["ない", "ある"], mem.meds, function (v) { mem.meds = v; next(); })]);
+    frame({ who: memberLabel(m), q: "今、ほかの病院で出された薬を飲んでいますか？", hint: "飲み合わせを医師が確かめるためです。" }, [single(["ない", "ある"], mem.meds, function (v) { mem.meds = v; next(); })]);
   };
   R.meds_how = function () {
     var m = mIndex(), mem = S.members[m];
@@ -419,7 +419,7 @@
       var f = file.files && file.files[0]; if (!f) return;
       resizeImage(f, 1600, 0.8).then(function (url) { photos[m] = url; render(); }).catch(function () { err.textContent = "写真を読み込めませんでした。別の写真を選んでください"; });
     });
-    frame({ who: memberLabel(m), q: "お薬手帳の写真を送ってください", hint: "薬の名前と量が読めるように、ページ全体を写してください。写真は医師と受付だけが見ます。" }, [
+    frame({ who: memberLabel(m), q: "お薬手帳の写真を送ってください", hint: "薬の名前と量が読めるように、ページ全体を写してください。写真は当院の担当者だけが見ます。" }, [
       file, pick, prev, err,
       photos[m] ? primary("この写真で次へ", function () { next(); }) : null,
       h("button", { class: "linkbtn", type: "button", text: "写真はやめて、診察のときに伝える", on: { click: function () { S.members[m].medsHow = "later"; delete photos[m]; save(); next(); } } })
@@ -483,7 +483,7 @@
     var tel = h("input", { type: "tel", inputmode: "tel", maxlength: "20", placeholder: "例：0422-00-0000" }); tel.value = o.tel;
     var st = h("input", { type: "text", maxlength: "30", placeholder: "例：三鷹駅" }); st.value = o.station;
     var err = h("p", { class: "err" });
-    frame({ q: "薬局の名前と、電話番号か最寄り駅を入れてください", hint: "処方箋を送る先を、院で調べて確かめます。FAX番号は入れなくて大丈夫です。" }, [
+    frame({ q: "薬局の名前と、電話番号か最寄り駅を入れてください", hint: "処方箋を送る先は、当院で調べて確かめます。FAX番号は入れなくて大丈夫です。" }, [
       field("薬局の名前", nm), field("薬局の電話番号", tel, { optional: true }), field("最寄り駅", st, { optional: true }), err,
       primary("次へ", function () {
         o.name = nm.value.trim(); o.tel = zen2han(tel.value.trim()); o.station = st.value.trim(); save();
@@ -494,7 +494,7 @@
     ]);
   };
   R.fukuyaku = function () {
-    frame({ q: "薬剤師によるオンラインの服薬指導を希望しますか？", hint: "薬局の薬剤師が、ビデオ通話でお薬の説明をします。" }, [single(["希望する", "希望しない"], S.fukuyaku, function (v) { S.fukuyaku = v; next(); })]);
+    frame({ q: "薬剤師によるオンラインの服薬指導を希望しますか？", hint: "薬局の薬剤師が、ビデオ通話などでお薬の説明をします。希望しないときは、薬局の店頭で説明を受けます。" }, [single(["希望する", "希望しない"], S.fukuyaku, function (v) { S.fukuyaku = v; next(); })]);
   };
 
   R.contact = function () {
@@ -513,7 +513,7 @@
       var z = zen2han(zip.value).replace(/\D/g, "");
       if (z.length === 7 && !addr.value.trim()) lookupZip(z).then(function (a) { if (a && !addr.value.trim()) { addr.value = a; c.addr = a; save(); addr.focus(); } });
     });
-    frame({ q: "ご連絡先を入れてください", hint: "お使いのスマホに登録されている内容を、入力欄を押すと一度に入れられます。予約の確認と診察のURLをメールでお送りするため、メールアドレスも入れてください。" }, [
+    frame({ q: "ご連絡先を入れてください", hint: "入力欄を押すと、スマホに登録されている内容をまとめて入れられます。予約の確認と診察のURLをメールでお送りするため、メールアドレスも入れてください。" }, [
       field("お名前", name), field("フリガナ", kana),
       h("div", { class: "field" }, [h("label", {}, ["生年月日"]), dob, dobErr]),
       field("電話番号", tel), field("メールアドレス", email),
@@ -527,7 +527,7 @@
         var de = dob._check(); dobErr.textContent = de; if (de) ok = false;
         chk(tel, /^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(c.tel.replace(/\s/g, "")), "電話番号を数字で入れてください");
         chk(email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim()), "メールアドレスの形を確かめてください");
-        chk(zip, /^\d{3}-?\d{4}$/.test(c.zip.trim()), "郵便番号を7けたの数字で入れてください");
+        chk(zip, /^\d{3}-?\d{4}$/.test(c.zip.trim()), "郵便番号を7桁の数字で入れてください");
         chk(addr, /\d/.test(zen2han(c.addr)), "番地まで入れてください");
         save(); if (ok) next();
       })
@@ -625,27 +625,27 @@
     list.appendChild(item("お名前・ご連絡先", (c.name || "") + "（" + (c.kana || "") + "）\n" + (c.tel || "") + "\n" + (c.email || ""), "contact"));
     var err = h("p", { class: "err" }), famMsg = h("p", { class: "err" });
     var famBox = h("div", { class: "box" }, [
-      h("p", { text: "ご家族も一緒に診察を受けるときは、続きの時刻で順番に診察します。診察のURLは1つで、同じスマホから続けて受けられます。" }),
+      h("p", { text: "ご家族も一緒に診察を受けるときは、続けて順番に診察します。診察のURLは1つで、同じスマホから続けて受けられます。" }),
       S.members.length < 4 ? h("button", { class: "linkbtn", type: "button", text: "＋ ご家族も一緒に予約する", on: { click: function () {
         var k = S.members.length;
-        if (!hasRun(S.date, S.time, k + 1)) { famMsg.textContent = timeLabel(S.time) + " からの続きの枠が空いていません。時刻を選び直すと、" + (k + 1) + "人分続けて空いている時刻だけが出ます。"; famMsg.appendChild(h("button", { class: "linkbtn", type: "button", text: "時刻を選び直す", on: { click: function () { S.members.push(newMember()); edit("time", "fam_basic@" + k); } } })); return; }
+        if (!hasRun(S.date, S.time, k + 1)) { famMsg.textContent = timeLabel(S.time) + " に続く枠が空いていません。時刻を選び直すと、" + (k + 1) + "人分続けて空いている時刻だけが出ます。"; famMsg.appendChild(h("button", { class: "linkbtn", type: "button", text: "時刻を選び直す", on: { click: function () { S.members.push(newMember()); edit("time", "fam_basic@" + k); } } })); return; }
         S.members.push(newMember()); save(); go("fam_basic@" + k);
       } } }) : null,
       S.members.length > 1 ? h("button", { class: "linkbtn", type: "button", text: "最後に足したご家族を外す", on: { click: function () { S.members.pop(); save(); render(); } } }) : null,
       famMsg
     ]);
-    frame({ q: "この内容で予約します", hint: "処方箋やお薬の送り先を間違えないよう、住所と薬局が今のものか確かめてください。" }, [
+    frame({ q: "この内容で予約しますか？", hint: "処方箋やお薬の送り先を間違えないよう、住所と薬局が今のものか確かめてください。" }, [
       list, famBox, err,
-      primary(S.previous ? "変わっていない。この内容で予約する" : "この内容で予約する", function (ev) {
+      primary(S.previous ? "住所・薬局は今のままで予約する" : "この内容で予約する", function (ev) {
         var btn = ev.currentTarget; if (btn.getAttribute("aria-busy")) return;
         btn.setAttribute("aria-busy", "true"); btn.textContent = "送っています";
         var body = { booking: e, photos: photos, idToken: ID_TOKEN, accessToken: ACCESS_TOKEN, session: S.session || null };
         api("submit", body).then(function (res) { S.result = res; go("done"); })
           .catch(function (x) {
-            btn.removeAttribute("aria-busy"); btn.textContent = S.previous ? "変わっていない。この内容で予約する" : "この内容で予約する";
+            btn.removeAttribute("aria-busy"); btn.textContent = S.previous ? "住所・薬局は今のままで予約する" : "この内容で予約する";
             err.textContent = String(x.message).indexOf("slot_taken") >= 0
               ? "選んだ時刻が、ちょうど埋まりました。時刻を選び直してください。"
-              : "送れませんでした。電波のよい場所で、もう一度押してください。続くときはお電話（" + C.CLINIC_TEL + "）でご予約ください。";
+              : "送れませんでした。電波のよい場所で、もう一度押してください。うまくいかないときはお電話（" + C.CLINIC_TEL + "）でご予約ください。";
           });
       })
     ]);
@@ -655,10 +655,10 @@
     var e = effective(), res = S.result || {};
     var body = [
       h("div", { class: "done-mark", "aria-hidden": "true", text: "✓" }),
-      h("p", { class: "hint", text: dayLabel(e.date) + "　" + timeLabel(e.time) + " からです。" + (S.entry === "line" ? "診察のURLを、このLINEとメールでお送りします。" : "診察のURLを、メールでお送りします。") })
+      h("p", { class: "hint", text: dayLabel(e.date) + timeLabel(e.time) + "からです。" + (S.entry === "line" ? "診察のURLを、このLINEとメールでお送りします。" : "診察のURLを、メールでお送りします。") })
     ];
     if (res.shikakuUrl) body.push(h("div", { class: "box" }, [
-      h("p", { text: "保険で受診する方は、保険が使えるかを診察の前に院で確かめるため、保険証の確認をお願いします。" }),
+      h("p", { text: "保険で受診する方は、保険が使えるかを診察の前に当院で確かめるため、保険証の確認をお願いします。" }),
       h("a", { class: "primary", href: res.shikakuUrl, style: "display:flex;align-items:center;justify-content:center;text-decoration:none", text: "保険証を確認する" })
     ]));
     body.push(h("p", { class: "note", text: S.entry === "line"
@@ -674,7 +674,7 @@
     try { sessionStorage.removeItem(STORE_KEY); } catch (x) {}
   };
   R.error = function () {
-    frame({ q: "読み込めませんでした", hint: "電波のよい場所で、もう一度開いてください。続くときはお電話（" + C.CLINIC_TEL + "）でご予約ください。", noBack: true }, [
+    frame({ q: "読み込めませんでした", hint: "電波のよい場所で、もう一度開いてください。うまくいかないときはお電話（" + C.CLINIC_TEL + "）でご予約ください。", noBack: true }, [
       primary("もう一度読み込む", function () { location.reload(); })
     ]);
   };

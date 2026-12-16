@@ -9,7 +9,7 @@ window.MONSHIN_DATA = {
     { id: "acne", label: "ニキビ・肌荒れ", symptom: true },
     { id: "herpes", label: "帯状疱疹・ヘルペス", symptom: true },
     { id: "diet", label: "医療ダイエット" },
-    { id: "bp", label: "高血圧・脂質異常" },
+    { id: "bp", label: "高血圧・脂質異常症" },
     { id: "aga", label: "AGA" },
     { id: "pill", label: "ピル" },
     { id: "ed", label: "ED" },
