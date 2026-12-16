@@ -97,7 +97,7 @@
       if (C.CLOSED_WEEKDAYS.indexOf(weekday(d)) >= 0) { out.push({ date: d, closed: true, times: [] }); continue; }
       var times = [];
       C.SESSIONS.forEach(function (s) {
-        for (var m = toMin(s[0]); m + C.SLOT_MINUTES <= toMin(s[1]); m += C.SLOT_MINUTES) {
+        for (var m = toMin(s[0]); m <= toMin(s[1]); m += C.SLOT_MINUTES) {
           if (i === 0 && m - C.CUTOFF_MINUTES < nowMin) continue;
           times.push(fromMin(m));
         }
@@ -310,7 +310,7 @@
   };
   R.time = function () {
     var info = dayInfo(S.date) || { times: [] }, n = S.members.length;
-    var groups = [["午前", function (m) { return m < 13 * 60; }], ["午後", function (m) { return m >= 13 * 60; }]];
+    var groups = [["午前", function (m) { return m < 14 * 60; }], ["午後", function (m) { return m >= 14 * 60; }]]; // 13:00は午前の最後の枠
     var body = [];
     groups.forEach(function (g) {
       var ts = info.times.filter(function (t) { return g[1](toMin(t)) && hasRun(S.date, t, n); });
