@@ -410,7 +410,7 @@
   };
   R.meds_how = function () {
     var m = mIndex(), mem = S.members[m];
-    frame({ who: memberLabel(m), q: "飲んでいる薬を、どの方法で伝えますか？" }, [
+    frame({ who: memberLabel(m), q: "服用中の薬を、どの方法で伝えますか？" }, [
       single([{ value: "photo", label: "お薬手帳の写真を送る", sub: "いちばん早い" }, { value: "text", label: "薬の名前を書く" }, { value: "later", label: "診察のときに伝える" }], mem.medsHow,
         function (v) { mem.medsHow = v; next(); })
     ]);
@@ -470,7 +470,7 @@
   };
   R.preg = function () {
     var m = mIndex(), mem = S.members[m];
-    frame({ who: memberLabel(m), q: "妊娠中、または授乳中ですか？", hint: "使えない薬があるため、全員にうかがっています。" }, [single(D.preg, mem.preg, function (v) { mem.preg = v; next(); })]);
+    frame({ who: memberLabel(m), q: "妊娠中、または授乳中ですか？" }, [single(D.preg, mem.preg, function (v) { mem.preg = v; next(); })]);
   };
 
   R.pharmacy = function () {
