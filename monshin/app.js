@@ -226,8 +226,14 @@
   function dobSelects(obj, prefix) {
     var y = h("select", { autocomplete: prefix ? null : "bday-year", "aria-label": "生まれた年" }), mo = h("select", { autocomplete: prefix ? null : "bday-month", "aria-label": "月" }), d = h("select", { autocomplete: prefix ? null : "bday-day", "aria-label": "日" });
     var thisY = jst().getUTCFullYear();
-    y.appendChild(h("option", { value: "", text: "年" }));
-    for (var yy = thisY; yy >= thisY - 100; yy--) y.appendChild(h("option", { value: String(yy), text: yy + "年" }));
+    // 本人の年は、一覧を開いたときに1985年あたりから出す（大人が長くさかのぼらずに済むよう）。未選択の「年」をその位置に置くだけで、年は勝手に入らない
+    // ご家族は子どものことが多いため、今までどおり新しい年から出す
+    var anchorY = prefix ? null : 1985;
+    if (!anchorY) y.appendChild(h("option", { value: "", text: "年" }));
+    for (var yy = thisY; yy >= thisY - 100; yy--) {
+      if (yy === anchorY) y.appendChild(h("option", { value: "", text: "年" }));
+      y.appendChild(h("option", { value: String(yy), text: yy + "年" }));
+    }
     mo.appendChild(h("option", { value: "", text: "月" })); for (var mm = 1; mm <= 12; mm++) mo.appendChild(h("option", { value: String(mm), text: mm + "月" }));
     d.appendChild(h("option", { value: "", text: "日" })); for (var dd = 1; dd <= 31; dd++) d.appendChild(h("option", { value: String(dd), text: dd + "日" }));
     y.value = obj.dobY || ""; mo.value = obj.dobM || ""; d.value = obj.dobD || "";
