@@ -385,7 +385,7 @@
   R.note = function () {
     var m = mIndex(), mem = S.members[m];
     var ta = h("textarea", { placeholder: "例：のどの痛みが強く、夜に熱が38度まで上がりました", maxlength: "400" }); ta.value = mem.note || "";
-    frame({ who: memberLabel(m), q: "医師に伝えておきたいことはありますか？", hint: "書かなくても予約できます。書いておくと、診察のときに一から説明しなくて済みます。" }, [
+    frame({ who: memberLabel(m), q: "医師に伝えておきたいことはありますか？" }, [
       field("伝えたいこと", ta, { optional: true }),
       primary(mem.note ? "次へ" : "書かずに次へ", function () { mem.note = ta.value.trim(); next(); })
     ]);
