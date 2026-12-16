@@ -406,7 +406,7 @@
   };
   R.meds = function () {
     var m = mIndex(), mem = S.members[m];
-    frame({ who: memberLabel(m), q: "今、ほかの病院で出された薬を飲んでいますか？", hint: "飲み合わせを医師が確かめるためです。" }, [single(["ない", "ある"], mem.meds, function (v) { mem.meds = v; next(); })]);
+    frame({ who: memberLabel(m), q: "現在、服用中の薬はありますか？", hint: "飲み合わせを医師が確かめるためです。" }, [single(["ない", "ある"], mem.meds, function (v) { mem.meds = v; next(); })]);
   };
   R.meds_how = function () {
     var m = mIndex(), mem = S.members[m];
