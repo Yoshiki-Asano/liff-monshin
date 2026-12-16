@@ -415,20 +415,47 @@
         function (v) { mem.medsHow = v; next(); })
     ]);
   };
+  // お薬手帳は何ページかにわたることがあるため、1人3枚まで（2026-12-16 浅野さん判定）
+  var PHOTO_MAX = 3;
   R.meds_photo = function () {
-    var m = mIndex(), err = h("p", { class: "err" });
-    var file = h("input", { type: "file", accept: "image/*", capture: "environment", style: "position:absolute; left:-9999px" });
-    var prev = photos[m] ? h("img", { class: "photo-preview", src: photos[m], alt: "送るお薬手帳の写真" }) : null;
-    var pick = primary(photos[m] ? "撮り直す" : "写真を撮る・選ぶ", function () { file.click(); });
+    var m = mIndex(), err = h("p", { class: "err" }), info = h("p", { class: "note" });
+    var list = photos[m] || (photos[m] = []);
+    var left = PHOTO_MAX - list.length;
+    var file = h("input", { type: "file", accept: "image/*", multiple: "multiple", style: "position:absolute; left:-9999px" });
     file.addEventListener("change", function () {
-      var f = file.files && file.files[0]; if (!f) return;
-      resizeImage(f, 1600, 0.8).then(function (url) { photos[m] = url; render(); }).catch(function () { err.textContent = "写真を読み込めませんでした。別の写真を選んでください"; });
+      var fs = Array.prototype.slice.call(file.files || []); if (!fs.length) return;
+      var use = fs.slice(0, PHOTO_MAX - list.length);
+      Promise.all(use.map(function (f) { return resizeImage(f, 1600, 0.8); })).then(function (urls) {
+        Array.prototype.push.apply(list, urls); render();
+        if (fs.length > use.length) setTimeout(function () { var n = document.querySelector(".photo-over"); if (n) n.textContent = "送れるのは3枚までのため、はじめの" + use.length + "枚を入れました。"; }, 0);
+      }).catch(function () { err.textContent = "写真を読み込めませんでした。別の写真を選んでください"; });
     });
-    frame({ who: memberLabel(m), q: "お薬手帳の写真を送ってください", hint: "薬の名前と量が読めるように、ページ全体を写してください。写真は当院の担当者だけが見ます。" }, [
-      file, pick, prev, err,
-      photos[m] ? primary("この写真で次へ", function () { next(); }) : null,
-      h("button", { class: "linkbtn", type: "button", text: "写真はやめて、診察のときに伝える", on: { click: function () { S.members[m].medsHow = "later"; delete photos[m]; save(); next(); } } })
+    var tips = h("div", { class: "box" }, [
+      h("p", { text: "撮り方" }),
+      h("ul", null, [
+        h("li", { text: "いま飲んでいる薬が書かれた、新しい日付のページを撮る" }),
+        h("li", { text: "ページ全体が入るように撮る" }),
+        h("li", { text: "何ページかにわたるときは、1ページずつ撮る（3枚まで）" }),
+        h("li", { text: "撮ったあと、文字がぼやけていないか確かめる" })
+      ])
     ]);
+    var shots = list.map(function (url, i) {
+      return h("div", { class: "photo-item" }, [
+        h("p", { class: "photo-no", text: (i + 1) + "枚目" }),
+        h("img", { class: "photo-preview", src: url, alt: "送るお薬手帳の写真（" + (i + 1) + "枚目）" }),
+        h("button", { class: "linkbtn", type: "button", text: "この写真を消す", on: { click: function () { list.splice(i, 1); render(); } } })
+      ]);
+    });
+    var add = left <= 0 ? null : list.length === 0
+      ? primary("写真を撮る・選ぶ", function () { file.click(); })
+      : h("button", { class: "secondary", type: "button", text: "もう1枚足す（あと" + left + "枚）", on: { click: function () { file.click(); } } });
+    frame({ who: memberLabel(m), q: "お薬手帳の写真を送ってください", hint: "医師が薬の名前と量を読んで確かめるため、文字が読める写真をお願いします。写真は当院の担当者だけが見ます。" }, [
+      tips, file
+    ].concat(shots, [
+      add, h("p", { class: "note photo-over" }), err,
+      list.length ? primary(list.length === 1 ? "この写真で次へ" : "この" + list.length + "枚で次へ", function () { next(); }) : null,
+      h("button", { class: "linkbtn", type: "button", text: "写真はやめて、診察のときに伝える", on: { click: function () { S.members[m].medsHow = "later"; delete photos[m]; save(); next(); } } })
+    ]));
   };
   function resizeImage(file, maxSide, q) {
     return new Promise(function (resolve, reject) {
@@ -569,10 +596,18 @@
   };
 
   // ---------- 確認 ----------
-  function medSummary(mem) {
+  // 写真で伝えると選んだ人の写真だけ送る（途中で「薬の名前を書く」などに変えた人や、外したご家族の写真は送らない）
+  function photosToSend() {
+    var out = {};
+    S.members.forEach(function (mem, k) {
+      if (mem.meds === "ある" && mem.medsHow === "photo" && photos[k] && photos[k].length) out[k] = photos[k].slice(0, PHOTO_MAX);
+    });
+    return out;
+  }
+  function medSummary(mem, m) {
     var lines = [];
     lines.push("持病：" + (mem.history === "ある" ? mem.historyDetail.concat(mem.historyOther ? [mem.historyOther] : []).join("、") : (mem.history || "—")));
-    lines.push("飲んでいる薬：" + (mem.meds === "ある" ? ({ photo: "写真で送る", text: mem.medsText, later: "診察のときに伝える" }[mem.medsHow] || "ある") : (mem.meds || "—")));
+    lines.push("飲んでいる薬：" + (mem.meds === "ある" ? ({ photo: "写真で送る" + (photos[m] && photos[m].length ? "（" + photos[m].length + "枚）" : ""), text: mem.medsText, later: "診察のときに伝える" }[mem.medsHow] || "ある") : (mem.meds || "—")));
     lines.push("アレルギー：" + (mem.allergy === "ある" ? mem.allergyText : (mem.allergy || "—")));
     lines.push("妊娠・授乳：" + (mem.preg || "—"));
     return lines.join("\n");
@@ -620,7 +655,7 @@
       var tag = e.members.length > 1 ? "（" + (m.name || (i + 1) + "人目") + "）" : "";
       list.appendChild(item("ご相談" + tag, m.sameConsult ? "前回と同じ（" + (m.consults.map(consultLabel).join("、") || m.consultText || "") + "）" : consultSummary(m), i === 0 && !askConsult(0) ? null : "consult@" + i));
       var carried = m.carried_history && m.carried_meds && m.carried_allergy && m.carried_preg;
-      list.appendChild(item("体調など" + tag, carried ? "前回と同じ（変わりない）" : medSummary(m), i === 0 && carried ? null : (askItem(i, "history") ? "history@" + i : null)));
+      list.appendChild(item("体調など" + tag, carried ? "前回と同じ（変わりない）" : medSummary(m, i), i === 0 && carried ? null : (askItem(i, "history") ? "history@" + i : null)));
     });
     var ph = e.pharmacy ? (e.pharmacy.id === "other" && e.pharmacyOther ? e.pharmacyOther.name + (e.pharmacyOther.station ? "（" + e.pharmacyOther.station + "）" : "") : e.pharmacy.label) : "—";
     list.appendChild(item("お薬の受け取り", ph, "pharmacy", true));
@@ -644,7 +679,7 @@
       primary(S.previous ? "住所・薬局は今のままで予約する" : "この内容で予約する", function (ev) {
         var btn = ev.currentTarget; if (btn.getAttribute("aria-busy")) return;
         btn.setAttribute("aria-busy", "true"); btn.textContent = "送っています";
-        var body = { booking: e, photos: photos, idToken: ID_TOKEN, accessToken: ACCESS_TOKEN, session: S.session || null };
+        var body = { booking: e, photos: photosToSend(), idToken: ID_TOKEN, accessToken: ACCESS_TOKEN, session: S.session || null };
         api("submit", body).then(function (res) { S.result = res; go("done"); })
           .catch(function (x) {
             btn.removeAttribute("aria-busy"); btn.textContent = S.previous ? "住所・薬局は今のままで予約する" : "この内容で予約する";
