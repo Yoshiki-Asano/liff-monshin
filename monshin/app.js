@@ -515,7 +515,7 @@
     var tel = h("input", { type: "tel", inputmode: "tel", maxlength: "20", placeholder: "例：0422-00-0000" }); tel.value = o.tel;
     var st = h("input", { type: "text", maxlength: "30", placeholder: "例：三鷹駅" }); st.value = o.station;
     var err = h("p", { class: "err" });
-    frame({ q: "薬局の名前と、電話番号か最寄り駅を入れてください", hint: "処方箋を送る先は、当院で調べて確かめます。FAX番号は入れなくて大丈夫です。" }, [
+    frame({ q: "薬局の名前と、電話番号か最寄り駅を入れてください" }, [
       field("薬局の名前", nm), field("薬局の電話番号", tel, { optional: true }), field("最寄り駅", st, { optional: true }), err,
       primary("次へ", function () {
         o.name = nm.value.trim(); o.tel = zen2han(tel.value.trim()); o.station = st.value.trim(); save();
