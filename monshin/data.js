@@ -1,6 +1,6 @@
 // 質問と選択肢。文言を直すときはこのファイルだけを直す。
 window.MONSHIN_DATA = {
-  // 相談のボタン（2026-11-30 決定。並び順はあとで見直す）。symptom: true は「いつ頃から」を聞く
+  // 相談のボタン（2026-11-30 決定）。並びは今のフォームで多かった順を基に、保険でよく受ける相談→医療ダイエット・AGA・ピル・ED→性感染症→その他にまとめた（2026-12-16 浅野さん判定）。symptom: true は「いつ頃から」を聞く
   consults: [
     { id: "med_change", label: "今の薬の量を変えたい", returningOnly: true },
     { id: "cold", label: "かぜ・発熱・せき", symptom: true },
@@ -8,8 +8,8 @@ window.MONSHIN_DATA = {
     { id: "pollen", label: "花粉症", symptom: true },
     { id: "acne", label: "ニキビ・肌荒れ", symptom: true },
     { id: "herpes", label: "帯状疱疹・ヘルペス", symptom: true },
-    { id: "diet", label: "医療ダイエット" },
     { id: "bp", label: "高血圧・脂質異常症" },
+    { id: "diet", label: "医療ダイエット" },
     { id: "aga", label: "AGA" },
     { id: "pill", label: "ピル" },
     { id: "ed", label: "ED" },
